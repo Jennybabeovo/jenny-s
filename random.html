@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>随机数生成器 · 粉紫梦境</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fbe9f2 0%, #f3e3fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+        }
+
+        /* 主卡片 */
+        .randomizer-card {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(255, 248, 252, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(157, 78, 128, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 215, 240, 0.6);
+        }
+
+        /* 头部装饰 — 粉紫渐变 */
+        .card-header {
+            background: linear-gradient(135deg, #9b4d7c 0%, #6b2b5a 100%);
+            padding: 1.6rem 2rem;
+            color: white;
+        }
+
+        .card-header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-header h1:before {
+            content: "🎲";
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .sub {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-top: 8px;
+            font-weight: 400;
+        }
+
+        /* 主体内容 */
+        .card-body {
+            padding: 2rem 2rem 1.8rem;
+        }
+
+        /* 范围双输入框 */
+        .range-group {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #a45c8c;
+            margin-bottom: 6px;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border: 2px solid #fad5e8;
+            border-radius: 1.5rem;
+            background: white;
+            transition: all 0.2s;
+            font-family: monospace;
+            outline: none;
+            color: #3c2a3b;
+        }
+
+        .input-field input:focus {
+            border-color: #d46bae;
+            box-shadow: 0 0 0 3px rgba(212, 107, 174, 0.2);
+        }
+
+        /* 模式选项栏 */
+        .mode-bar {
+            background: #fff5fb;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.5rem;
+            justify-content: space-between;
+        }
+
+        .mode-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            cursor: pointer;
+        }
+
+        .mode-item input {
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+            accent-color: #d46bae;
+        }
+
+        .mode-item label {
+            font-weight: 500;
+            color: #4a2e44;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .decimal-option {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: white;
+            padding: 0.3rem 1rem 0.3rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #f7c4e2;
+            transition: all 0.2s;
+        }
+
+        .decimal-option span {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #a14277;
+        }
+
+        .decimal-option input {
+            width: 65px;
+            padding: 0.4rem 0.3rem;
+            text-align: center;
+            border-radius: 1rem;
+            border: 1px solid #f1b5d6;
+            font-weight: 500;
+            font-family: monospace;
+            outline: none;
+        }
+
+        /* 主要生成按钮 — 粉紫渐变 */
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(105deg, #e879b9, #b34180);
+            border: none;
+            padding: 1rem;
+            border-radius: 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 6px 14px rgba(180, 65, 128, 0.3);
+            margin-bottom: 1.5rem;
+        }
+
+        .generate-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 结果展示区 */
+        .result-area {
+            background: #fff0f8;
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .random-number {
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-size: 2.3rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #a13e74, #6e2b57);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .copy-btn {
+            background: white;
+            border: 1px solid #f7c4e2;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #9b4d7c;
+        }
+
+        .copy-btn:hover {
+            background: #ffeef7;
+            border-color: #d46bae;
+        }
+
+        /* 错误提示 */
+        .error-msg {
+            background: #ffe2f0;
+            color: #bc3a7a;
+            padding: 0.7rem 1rem;
+            border-radius: 1.5rem;
+            font-size: 0.85rem;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-msg.show {
+            display: flex;
+        }
+
+        /* 历史记录区域 */
+        .history-section {
+            margin-top: 0.5rem;
+            border-top: 1px solid #fad5e8;
+            padding-top: 1.2rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a14277;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .clear-history {
+            background: none;
+            border: none;
+            font-size: 0.75rem;
+            color: #e472a7;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            transition: background 0.2s;
+        }
+
+        .clear-history:hover {
+            background: #ffe0f0;
+        }
+
+        .history-list {
+            max-height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: #ffffff;
+            border-radius: 1.2rem;
+            padding: 0.6rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #fbe0ef;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: #fff3fa;
+            border-color: #e9a6cc;
+        }
+
+        .history-value {
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #572c4a;
+            letter-spacing: 0.3px;
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .copy-history {
+            background: transparent;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #d46bae;
+            padding: 4px 6px;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+
+        .delete-history {
+            background: transparent;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: #cf9bbc;
+            padding: 4px 6px;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+
+        .delete-history:hover {
+            color: #d44c8a;
+            background: #ffe5f1;
+        }
+
+        .copy-history:hover {
+            background: #fad9ec;
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #a14277;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 1.8rem;
+            color: #bf87a4;
+            border-top: 1px solid #fad5e8;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 500px) {
+            .card-body {
+                padding: 1.5rem;
+            }
+            .random-number {
+                font-size: 1.7rem;
+            }
+            .mode-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="randomizer-card">
+    <div class="card-header">
+        <h1>随机数工坊</h1>
+        <div class="sub">粉紫梦境 · 自定义范围 · 整数/高精度小数</div>
+    </div>
+    <div class="card-body">
+        <!-- 范围输入区 -->
+        <div class="range-group">
+            <div class="input-field">
+                <label>📉 最小值</label>
+                <input type="number" id="minValue" value="1" step="any" placeholder="最小值">
+            </div>
+            <div class="input-field">
+                <label>📈 最大值</label>
+                <input type="number" id="maxValue" value="100" step="any" placeholder="最大值">
+            </div>
+        </div>
+
+        <!-- 模式控制栏 -->
+        <div class="mode-bar">
+            <div class="mode-item">
+                <input type="checkbox" id="integerMode" checked>
+                <label for="integerMode">🔢 仅生成整数</label>
+            </div>
+            <div class="decimal-option" id="decimalOptionWrapper">
+                <span>🔘 小数位数</span>
+                <input type="number" id="decimalPlaces" min="0" max="6" value="2" step="1">
+            </div>
+        </div>
+
+        <!-- 主要操作按钮 -->
+        <button class="generate-btn" id="generateBtn">
+            ✨ 生成随机数 ✨
+        </button>
+
+        <!-- 错误提示区 -->
+        <div id="errorMsg" class="error-msg">
+            ⚠️ <span id="errorText"></span>
+        </div>
+
+        <!-- 结果展示块 -->
+        <div class="result-area">
+            <div class="random-number" id="randomResult">—</div>
+            <button class="copy-btn" id="copyResultBtn">📋 复制结果</button>
+        </div>
+
+        <!-- 历史记录模块 -->
+        <div class="history-section">
+            <div class="history-header">
+                <h3>📜 随机历史 (点击数值复制)</h3>
+                <button class="clear-history" id="clearHistoryBtn">🗑 清空历史</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <div style="text-align: center; padding: 1rem; color: #cf9bbc; font-size: 0.85rem;">✨ 暂无记录，点击生成 ✨</div>
+            </div>
+        </div>
+        <footer>
+            💖 支持负数、小数范围 | 整数模式自动取整 | 粉紫风格 · 治愈随机
+        </footer>
+    </div>
+</div>
+<div id="toastMsg" class="toast-message">✅ 复制成功</div>
+
+<script>
+    (function() {
+        // ---------- DOM 元素绑定 ----------
+        const minInput = document.getElementById('minValue');
+        const maxInput = document.getElementById('maxValue');
+        const integerModeCheck = document.getElementById('integerMode');
+        const decimalPlacesInput = document.getElementById('decimalPlaces');
+        const decimalWrapper = document.getElementById('decimalOptionWrapper');
+        const generateBtn = document.getElementById('generateBtn');
+        const randomResultDiv = document.getElementById('randomResult');
+        const copyResultBtn = document.getElementById('copyResultBtn');
+        const errorMsgDiv = document.getElementById('errorMsg');
+        const errorTextSpan = document.getElementById('errorText');
+        const historyListDiv = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+        // ---------- 全局变量 ----------
+        let historyArray = [];     // 存储历史字符串
+        const MAX_HISTORY = 15;
+        let currentRandomValue = null;
+
+        // ---------- 辅助函数：显示/隐藏小数位数控件 ----------
+        function toggleDecimalPlacesVisibility() {
+            if (integerModeCheck.checked) {
+                decimalWrapper.style.opacity = '0.5';
+                decimalWrapper.style.pointerEvents = 'none';
+                decimalWrapper.style.background = '#f9eef4';
+            } else {
+                decimalWrapper.style.opacity = '1';
+                decimalWrapper.style.pointerEvents = 'auto';
+                decimalWrapper.style.background = 'white';
+            }
+        }
+
+        toggleDecimalPlacesVisibility();
+        integerModeCheck.addEventListener('change', toggleDecimalPlacesVisibility);
+
+        // 错误提示
+        function showError(message) {
+            errorTextSpan.innerText = message;
+            errorMsgDiv.classList.add('show');
+            setTimeout(() => {
+                errorMsgDiv.classList.remove('show');
+            }, 3500);
+        }
+
+        function hideError() {
+            errorMsgDiv.classList.remove('show');
+        }
+
+        let toastTimer = null;
+        function showToast(message = "✅ 复制成功") {
+            const toast = document.getElementById('toastMsg');
+            toast.innerText = message;
+            toast.style.opacity = '1';
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 1800);
+        }
+
+        // 核心随机数生成
+        function generateRandomNumber() {
+            hideError();
+            let rawMin = parseFloat(minInput.value);
+            let rawMax = parseFloat(maxInput.value);
+            
+            if (isNaN(rawMin)) {
+                showError("❌ 最小值必须为有效数字");
+                return null;
+            }
+            if (isNaN(rawMax)) {
+                showError("❌ 最大值必须为有效数字");
+                return null;
+            }
+            
+            const isIntegerMode = integerModeCheck.checked;
+            
+            if (isIntegerMode) {
+                let intMin = Math.ceil(rawMin);
+                let intMax = Math.floor(rawMax);
+                if (intMin > intMax) {
+                    showError(`⚠️ 整数模式下范围无效：ceil(最小值)=${intMin} 大于 floor(最大值)=${intMax}，请扩大范围或切换小数模式。`);
+                    return null;
+                }
+                const range = intMax - intMin;
+                const randomInt = intMin + Math.floor(Math.random() * (range + 1));
+                return { value: randomInt, display: randomInt.toString(), isInt: true };
+            } 
+            else {
+                if (rawMin >= rawMax) {
+                    showError(`⚠️ 最小值必须小于最大值 (当前 ${rawMin} ≥ ${rawMax})`);
+                    return null;
+                }
+                let decimalPlaces = parseInt(decimalPlacesInput.value);
+                if (isNaN(decimalPlaces)) decimalPlaces = 2;
+                decimalPlaces = Math.min(6, Math.max(0, decimalPlaces));
+                
+                let randomFloat = rawMin + Math.random() * (rawMax - rawMin);
+                let formatted = randomFloat.toFixed(decimalPlaces);
+                let numFormatted = parseFloat(formatted);
+                let displayValue = numFormatted.toString();
+                if (decimalPlaces > 0 && !displayValue.includes('.') && formatted.includes('.')) {
+                    displayValue = numFormatted.toFixed(decimalPlaces);
+                } else if (decimalPlaces === 0) {
+                    displayValue = Math.round(numFormatted).toString();
+                } else {
+                    if (displayValue.indexOf('.') === -1 && decimalPlaces > 0) displayValue = numFormatted.toFixed(decimalPlaces);
+                }
+                return { value: numFormatted, display: displayValue, isInt: false };
+            }
+        }
+
+        function addToHistory(displayValue) {
+            if (!displayValue && displayValue !== 0) return;
+            historyArray.unshift(displayValue);
+            if (historyArray.length > MAX_HISTORY) historyArray.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (!historyListDiv) return;
+            if (historyArray.length === 0) {
+                historyListDiv.innerHTML = `<div style="text-align: center; padding: 1rem; color: #cf9bbc; font-size: 0.85rem;">🌸 暂无记录，点击生成 🌸</div>`;
+                return;
+            }
+            let html = '';
+            for (let i = 0; i < historyArray.length; i++) {
+                const val = historyArray[i];
+                html += `
+                    <div class="history-item" data-history-value="${escapeHtml(val)}" data-index="${i}">
+                        <div class="history-value" title="点击复制数值">🎀 ${escapeHtml(val)}</div>
+                        <div class="history-actions">
+                            <button class="copy-history" data-copy-value="${escapeHtml(val)}" title="复制此数值">📋</button>
+                            <button class="delete-history" data-del-index="${i}" title="删除此项">✖</button>
+                        </div>
+                    </div>
+                `;
+            }
+            historyListDiv.innerHTML = html;
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        function clearHistory() {
+            historyArray = [];
+            renderHistory();
+            showToast("🗑 历史已清空");
+        }
+        
+        function deleteHistoryItem(index) {
+            if (index >= 0 && index < historyArray.length) {
+                historyArray.splice(index, 1);
+                renderHistory();
+                showToast("已删除记录");
+            }
+        }
+        
+        async function copyToClipboard(text, successMsg = "📋 已复制") {
+            if (!text && text !== 0) return false;
+            try {
+                await navigator.clipboard.writeText(text.toString());
+                showToast(successMsg);
+                return true;
+            } catch (err) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(successMsg);
+                return true;
+            }
+        }
+        
+        function updateMainResult(displayValue, rawValueForCopy) {
+            randomResultDiv.innerText = displayValue;
+            currentRandomValue = rawValueForCopy !== undefined ? rawValueForCopy : displayValue;
+        }
+        
+        function handleGenerateAndStore() {
+            const resultObj = generateRandomNumber();
+            if (!resultObj) return;
+            const displayStr = resultObj.display;
+            const copyRaw = resultObj.isInt ? resultObj.value.toString() : resultObj.value.toString();
+            updateMainResult(displayStr, copyRaw);
+            addToHistory(displayStr);
+            randomResultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        async function copyCurrentResult() {
+            if (currentRandomValue !== null && currentRandomValue !== undefined && randomResultDiv.innerText !== '—') {
+                await copyToClipboard(currentRandomValue, "✅ 随机数已复制");
+            } else {
+                showToast("⚠️ 还没有生成随机数");
+            }
+        }
+        
+        function setupHistoryDelegation() {
+            historyListDiv.addEventListener('click', (e) => {
+                const copyBtn = e.target.closest('.copy-history');
+                if (copyBtn) {
+                    e.stopPropagation();
+                    const copyValue = copyBtn.getAttribute('data-copy-value');
+                    if (copyValue) copyToClipboard(copyValue, "📋 历史值已复制");
+                    return;
+                }
+                const delBtn = e.target.closest('.delete-history');
+                if (delBtn) {
+                    e.stopPropagation();
+                    const idxAttr = delBtn.getAttribute('data-del-index');
+                    if (idxAttr !== null) {
+                        const index = parseInt(idxAttr, 10);
+                        if (!isNaN(index)) deleteHistoryItem(index);
+                    }
+                    return;
+                }
+                const historyItem = e.target.closest('.history-item');
+                if (historyItem) {
+                    const valDiv = historyItem.querySelector('.history-value');
+                    if (valDiv) {
+                        let rawText = valDiv.innerText;
+                        let cleaned = rawText.replace(/^[🎀]\s*/, '').trim();
+                        if (cleaned) copyToClipboard(cleaned, "📋 已复制历史值");
+                    }
+                }
+            });
+        }
+        
+        function initDefaultRandom() {
+            const defaultResult = generateRandomNumber();
+            if (defaultResult) {
+                updateMainResult(defaultResult.display, defaultResult.isInt ? defaultResult.value.toString() : defaultResult.value.toString());
+            } else {
+                randomResultDiv.innerText = "🌸 设定范围";
+            }
+        }
+        
+        function bindEvents() {
+            generateBtn.addEventListener('click', handleGenerateAndStore);
+            copyResultBtn.addEventListener('click', copyCurrentResult);
+            clearHistoryBtn.addEventListener('click', clearHistory);
+            const inputs = [minInput, maxInput, decimalPlacesInput];
+            inputs.forEach(inp => {
+                inp.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleGenerateAndStore();
+                    }
+                });
+            });
+            integerModeCheck.addEventListener('change', () => hideError());
+        }
+        
+        function init() {
+            bindEvents();
+            setupHistoryDelegation();
+            initDefaultRandom();
+            toggleDecimalPlacesVisibility();
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
