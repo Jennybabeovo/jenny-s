@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>茶茶专用 · 随机数 & 转盘</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e2f0e4 0%, #d3e6d6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+        }
+
+        /* 主卡片：淡米色与抹茶色相间 */
+        .card {
+            max-width: 520px;
+            width: 100%;
+            background: #fffaf2;  /* 暖米色基调 */
+            border-radius: 2.5rem;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(80, 70, 40, 0.2);
+            backdrop-filter: blur(2px);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(180, 200, 150, 0.5);
+        }
+
+        /* 顶部装饰区：抹茶渐变 */
+        .hero {
+            background: linear-gradient(135deg, #bdd9b2 0%, #a8c99a 100%);
+            padding: 2rem 1.8rem;
+            text-align: center;
+            color: #3e5a2f;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 0.3rem;
+        }
+
+        .hero h1::before {
+            content: "🍵";
+            font-size: 2rem;
+        }
+
+        .hero h1::after {
+            content: "🎲";
+            font-size: 1.9rem;
+        }
+
+        .sub {
+            font-size: 0.85rem;
+            background: #eef6e9cc;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            backdrop-filter: blur(2px);
+            font-weight: 500;
+            color: #3a562b;
+        }
+
+        /* 主体内容区：淡米色为主 */
+        .content {
+            padding: 2rem 1.8rem 2rem;
+        }
+
+        .tool-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* 按钮卡片风格：抹茶绿+米色点缀 */
+        .tool-btn {
+            background: #fef7e8;    /* 米白打底 */
+            border-radius: 2rem;
+            padding: 1rem 1.2rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+            border: 1px solid #e0e9d5;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            cursor: pointer;
+        }
+
+        .tool-btn:active {
+            transform: scale(0.97);
+            background: #fff9ef;
+        }
+
+        .btn-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-icon {
+            font-size: 2.2rem;
+        }
+
+        .btn-text h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #4b6a3b;
+            letter-spacing: -0.2px;
+        }
+
+        .btn-text p {
+            font-size: 0.75rem;
+            color: #8faa7c;
+            margin-top: 4px;
+        }
+
+        .arrow {
+            font-size: 1.6rem;
+            color: #b1cf9f;
+            transition: 0.2s;
+        }
+
+        .tool-btn:hover .arrow {
+            transform: translateX(4px);
+            color: #86ab6e;
+        }
+
+        /* 装饰分隔线 */
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, #e0e9d5, #cfe2c2, #e0e9d5);
+            margin: 0.5rem 0 1.2rem;
+            border-radius: 2px;
+        }
+
+        /* 页脚淡抹茶 */
+        .footer {
+            background: #edf5e8;
+            padding: 0.9rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #7e9a6b;
+            border-top: 1px solid #dcf0ce;
+        }
+
+        .footer span {
+            font-weight: 500;
+        }
+
+        /* 手机优化 */
+        @media (max-width: 480px) {
+            .content {
+                padding: 1.5rem;
+            }
+            .btn-icon {
+                font-size: 1.8rem;
+            }
+            .btn-text h3 {
+                font-size: 1.1rem;
+            }
+            .hero {
+                padding: 1.5rem 1rem;
+            }
+            .hero h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="hero">
+        <h1>茶茶专用</h1>
+        <div class="sub"> 随机数 · 幸运转盘 ｜ 清新随行</div>
+    </div>
+    <div class="content">
+        <div class="tool-grid">
+            <!-- 随机数生成器入口 -->
+            <a href="random.html" class="tool-btn">
+                <div class="btn-info">
+                    <div class="btn-icon">🔢</div>
+                    <div class="btn-text">
+                        <h3>随机数生成器</h3>
+                        <p>自定义范围 · 整数/小数 · 历史记录</p>
+                    </div>
+                </div>
+                <div class="arrow">→</div>
+            </a>
+            <!-- 随机转盘入口 -->
+            <a href="wheel.html" class="tool-btn">
+                <div class="btn-info">
+                    <div class="btn-icon">🎡</div>
+                    <div class="btn-text">
+                        <h3>幸运随机转盘</h3>
+                        <p>自定义选项 · 等比例配色 · 旋转抽选</p>
+                    </div>
+                </div>
+                <div class="arrow">→</div>
+            </a>
+        </div>
+        <div class="divider"></div>
+        <div style="text-align: center; font-size: 0.75rem; color: #97b283;">
+            🌿 点击即用 · 公平随机 · 清爽体验
+        </div>
+    </div>
+    <div class="footer">
+        <span>🍵 茶茶专用 · 淡抹茶 × 暖米色</span> ｜ 手机 / 电脑 通用
+    </div>
+</div>
+</body>
+</html>
